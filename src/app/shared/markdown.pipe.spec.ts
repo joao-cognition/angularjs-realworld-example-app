@@ -10,7 +10,7 @@ describe('MarkdownPipe', () => {
 
   it('adds rel="noopener noreferrer" to links', () => {
     expect(pipe.transform('[x](https://example.com)')).toContain(
-      '<a rel="noopener noreferrer" href="https://example.com">x</a>',
+      '<a href="https://example.com" rel="noopener noreferrer">x</a>',
     );
   });
 
