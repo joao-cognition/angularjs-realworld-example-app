@@ -17,9 +17,9 @@
       type="text/css"
     />
     <script>
-      // Keep links from the AngularJS app (hash routing, e.g. /#/article/foo) working.
-      if (location.hash.indexOf('#/') === 0) {
-        history.replaceState(null, '', location.hash.slice(1) || '/');
+      // Keep links from the AngularJS app (hash routing, e.g. /#/article/foo or /#!/article/foo) working.
+      if (/^#!?\//.test(location.hash)) {
+        history.replaceState(null, '', location.hash.replace(/^#!?/, ''));
       }
     </script>
   </head>
