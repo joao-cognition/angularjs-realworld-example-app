@@ -84,7 +84,9 @@ describe('UserService', () => {
   });
 
   it('does not restore the session when a settings save finishes after logout', () => {
-    jwt.save('tok');
+    service.attemptAuth('login', { email: user.email, password: 'pw' }).subscribe();
+    http.expectOne(`${AppConstants.api}/users/login`).flush({ user });
+    expect(service.isAuthenticated()).toBe(true);
     service.update({ bio: 'hi' }).subscribe();
     const req = http.expectOne(`${AppConstants.api}/user`);
     jwt.destroy();
