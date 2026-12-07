@@ -5,8 +5,11 @@ import { marked } from 'marked';
 @Pipe({ name: 'markdown' })
 export class MarkdownPipe implements PipeTransform {
   transform(value: string | null | undefined): string {
-    return marked
-      .parse(value ?? '', { async: false, gfm: true })
-      .replaceAll('<a href=', '<a rel="noopener noreferrer" href=');
+    const doc = new DOMParser().parseFromString(
+      marked.parse(value ?? '', { async: false, gfm: true }),
+      'text/html',
+    );
+    doc.querySelectorAll('a').forEach((a) => a.setAttribute('rel', 'noopener noreferrer'));
+    return doc.body.innerHTML;
   }
 }

@@ -14,6 +14,12 @@ describe('MarkdownPipe', () => {
     );
   });
 
+  it('overrides rel on raw HTML links', () => {
+    expect(
+      pipe.transform('<a target="_blank" rel="opener" href="https://example.com">x</a>'),
+    ).toContain('rel="noopener noreferrer"');
+  });
+
   it('handles empty input', () => {
     expect(pipe.transform(null)).toBe('');
   });
