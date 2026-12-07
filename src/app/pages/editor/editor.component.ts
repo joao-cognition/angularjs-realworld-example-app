@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnChanges,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ArticlesService } from '../../core/articles.service';
@@ -80,7 +87,7 @@ import { ListErrorsComponent } from '../../shared/list-errors.component';
     </div>
   `,
 })
-export class EditorComponent {
+export class EditorComponent implements OnChanges {
   private readonly articles = inject(ArticlesService);
   private readonly router = inject(Router);
 
@@ -97,18 +104,17 @@ export class EditorComponent {
   protected readonly errors = signal<Errors | null>(null);
   protected readonly isSubmitting = signal(false);
 
-  constructor() {
-    effect(() => {
-      const article = this.article();
-      this.form.reset({
-        title: article?.title ?? '',
-        description: article?.description ?? '',
-        body: article?.body ?? '',
-        tagField: '',
-      });
-      this.tagList.set([...(article?.tagList ?? [])]);
-      this.errors.set(null);
+  /** Runs before the first render (and on route input changes), so it never overwrites what the user typed. */
+  ngOnChanges(): void {
+    const article = this.article();
+    this.form.reset({
+      title: article?.title ?? '',
+      description: article?.description ?? '',
+      body: article?.body ?? '',
+      tagField: '',
     });
+    this.tagList.set([...(article?.tagList ?? [])]);
+    this.errors.set(null);
   }
 
   protected addTag(): void {
