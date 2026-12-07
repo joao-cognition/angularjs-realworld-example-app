@@ -107,6 +107,17 @@ describe('UserService', () => {
     expect(service.current()).toBeNull();
   });
 
+  it('ignores a late settings save after a sign-in in another tab', () => {
+    service.attemptAuth('login', { email: user.email, password: 'pw' }).subscribe();
+    http.expectOne(`${AppConstants.api}/users/login`).flush({ user });
+    service.update({ bio: 'hi' }).subscribe();
+    const req = http.expectOne(`${AppConstants.api}/user`);
+    jwt.save('mallory-tok');
+    req.flush({ user: { ...user, bio: 'hi' } });
+    expect(jwt.get()).toBe('mallory-tok');
+    expect(service.current()?.bio).toBeNull();
+  });
+
   it('applies a settings save for the same session', () => {
     service.attemptAuth('login', { email: user.email, password: 'pw' }).subscribe();
     http.expectOne(`${AppConstants.api}/users/login`).flush({ user });
