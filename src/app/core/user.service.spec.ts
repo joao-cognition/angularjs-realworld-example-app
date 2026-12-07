@@ -82,4 +82,13 @@ describe('UserService', () => {
     expect(service.current()).toBeNull();
     expect(jwt.get()).toBeNull();
   });
+
+  it('does not restore the session when a settings save finishes after logout', () => {
+    jwt.save('tok');
+    service.update({ bio: 'hi' }).subscribe();
+    const req = http.expectOne(`${AppConstants.api}/user`);
+    jwt.destroy();
+    req.flush({ user });
+    expect(jwt.get()).toBeNull();
+  });
 });

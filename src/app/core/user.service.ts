@@ -41,7 +41,7 @@ export class UserService {
     return this.http.put<{ user: User }>(`${AppConstants.api}/user`, { user: fields }).pipe(
       map((res) => res.user),
       tap((user) => {
-        if (this.currentUser()) this.setAuth(user);
+        if (this.jwt.get()) this.setAuth(user);
       }),
     );
   }
