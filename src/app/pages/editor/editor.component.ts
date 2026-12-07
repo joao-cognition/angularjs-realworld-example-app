@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ArticlesService } from '../../core/articles.service';
@@ -80,7 +80,7 @@ import { ListErrorsComponent } from '../../shared/list-errors.component';
     </div>
   `,
 })
-export class EditorComponent implements OnInit {
+export class EditorComponent {
   private readonly articles = inject(ArticlesService);
   private readonly router = inject(Router);
 
@@ -97,16 +97,18 @@ export class EditorComponent implements OnInit {
   protected readonly errors = signal<Errors | null>(null);
   protected readonly isSubmitting = signal(false);
 
-  ngOnInit(): void {
-    const article = this.article();
-    if (article) {
-      this.form.patchValue({
-        title: article.title,
-        description: article.description,
-        body: article.body,
+  constructor() {
+    effect(() => {
+      const article = this.article();
+      this.form.reset({
+        title: article?.title ?? '',
+        description: article?.description ?? '',
+        body: article?.body ?? '',
+        tagField: '',
       });
-      this.tagList.set([...article.tagList]);
-    }
+      this.tagList.set([...(article?.tagList ?? [])]);
+      this.errors.set(null);
+    });
   }
 
   protected addTag(): void {
