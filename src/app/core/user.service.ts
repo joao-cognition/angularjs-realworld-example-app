@@ -40,7 +40,9 @@ export class UserService {
   update(fields: UserUpdate): Observable<User> {
     return this.http.put<{ user: User }>(`${AppConstants.api}/user`, { user: fields }).pipe(
       map((res) => res.user),
-      tap((user) => this.setAuth(user)),
+      tap((user) => {
+        if (this.currentUser()) this.setAuth(user);
+      }),
     );
   }
 
