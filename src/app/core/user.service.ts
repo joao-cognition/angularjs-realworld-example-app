@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, defer, map, of, tap } from 'rxjs';
 import { AppConstants } from './app.constants';
 import { JwtService } from './jwt.service';
 import { User } from './models';
@@ -38,12 +38,16 @@ export class UserService {
   }
 
   update(fields: UserUpdate): Observable<User> {
-    return this.http.put<{ user: User }>(`${AppConstants.api}/user`, { user: fields }).pipe(
-      map((res) => res.user),
-      tap((user) => {
-        if (this.jwt.get()) this.setAuth(user);
-      }),
-    );
+    return defer(() => {
+      const sentToken = this.jwt.get();
+      return this.http.put<{ user: User }>(`${AppConstants.api}/user`, { user: fields }).pipe(
+        map((res) => res.user),
+        // Ignore the response if this session ended (logout or another sign-in, in any tab) meanwhile.
+        tap((user) => {
+          if (sentToken && this.jwt.get() === sentToken) this.setAuth(user);
+        }),
+      );
+    });
   }
 
   logout(): void {

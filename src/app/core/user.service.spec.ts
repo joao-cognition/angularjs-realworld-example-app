@@ -90,7 +90,31 @@ describe('UserService', () => {
     service.update({ bio: 'hi' }).subscribe();
     const req = http.expectOne(`${AppConstants.api}/user`);
     jwt.destroy();
-    req.flush({ user });
+    req.flush({ user: { ...user, bio: 'hi' } });
     expect(jwt.get()).toBeNull();
+    expect(service.current()?.bio).toBeNull();
+  });
+
+  it('does not overwrite a different sign-in when a settings save finishes late', () => {
+    service.attemptAuth('login', { email: user.email, password: 'pw' }).subscribe();
+    http.expectOne(`${AppConstants.api}/users/login`).flush({ user });
+    service.update({ bio: 'hi' }).subscribe();
+    const req = http.expectOne(`${AppConstants.api}/user`);
+    service.logout();
+    jwt.save('mallory-tok');
+    req.flush({ user: { ...user, bio: 'hi' } });
+    expect(jwt.get()).toBe('mallory-tok');
+    expect(service.current()).toBeNull();
+  });
+
+  it('applies a settings save for the same session', () => {
+    service.attemptAuth('login', { email: user.email, password: 'pw' }).subscribe();
+    http.expectOne(`${AppConstants.api}/users/login`).flush({ user });
+    service.update({ bio: 'hi' }).subscribe();
+    http
+      .expectOne(`${AppConstants.api}/user`)
+      .flush({ user: { ...user, bio: 'hi', token: 'tok2' } });
+    expect(jwt.get()).toBe('tok2');
+    expect(service.current()?.bio).toBe('hi');
   });
 });
